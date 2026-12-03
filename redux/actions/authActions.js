@@ -1,4 +1,5 @@
-import axios from "axios";
+
+import api from "../../utils/api";
 import toast from "react-hot-toast";
 
 import {
@@ -19,7 +20,6 @@ import {
   FORGOT_PASSWORD_FAIL,
 
   LOGOUT_SUCCESS,
-
   CLEAR_ERRORS,
 } from "../constants/authConstants";
 
@@ -29,37 +29,35 @@ export const login = (loginData) => async (dispatch) => {
   try {
     dispatch({ type: LOGIN_REQUEST });
 
-    const { data: loginDataRes } = await axios.post("/api/auth", {
+    const { data } = await api.post("/auth", {
       type: "login",
       loginId: loginData.loginId,
       password: loginData.password,
     });
 
-    if (!loginDataRes.success) {
-      throw new Error(loginDataRes.message);
+    if (!data.success) {
+      throw new Error(data.message || "Login failed");
     }
 
     dispatch({
       type: LOGIN_SUCCESS,
-      payload: loginDataRes.user,
+      payload: data.user,
     });
 
-    toast.success(`Welcome ${loginDataRes.user.name}!`);
+    toast.success(`Welcome ${data.user.name}!`);
 
   } catch (error) {
-    dispatch({
-      type: LOGIN_FAIL,
-      payload:
-        error.response?.data?.message ||
-        error.message ||
-        "Login Failed",
-    });
-
-    toast.error(
+    const message =
       error.response?.data?.message ||
       error.message ||
-      "Login Failed"
-    );
+      "Login Failed";
+
+    dispatch({
+      type: LOGIN_FAIL,
+      payload: message,
+    });
+
+    toast.error(message);
   }
 };
 
@@ -69,7 +67,7 @@ export const register = (userData) => async (dispatch) => {
   try {
     dispatch({ type: REGISTER_REQUEST });
 
-    await axios.post("/api/auth", {
+    const { data } = await api.post("/auth", {
       type: "register",
       name: userData.name,
       username: userData.username,
@@ -78,27 +76,39 @@ export const register = (userData) => async (dispatch) => {
       password: userData.password,
     });
 
-    const { data } = await axios.get("/api/auth/me");
+    if (!data.success) {
+      throw new Error(data.message || "Registration failed");
+    }
 
     dispatch({
       type: REGISTER_SUCCESS,
       payload: data.user,
     });
+
     toast.success("Registration successful");
+
   } catch (error) {
+    const message =
+      error.response?.data?.message ||
+      error.message ||
+      "Registration Failed";
+
     dispatch({
       type: REGISTER_FAIL,
-      payload: error.response?.data?.message || "Registration Failed",
+      payload: message,
     });
+
+    toast.error(message);
   }
 };
 
 // ================= LOAD USER =================
+
 export const loadUser = () => async (dispatch) => {
   try {
     dispatch({ type: LOAD_USER_REQUEST });
 
-    const { data } = await axios.get("/api/auth/me");
+    const { data } = await api.get("/auth/me");
 
     dispatch({
       type: LOAD_USER_SUCCESS,
@@ -106,32 +116,36 @@ export const loadUser = () => async (dispatch) => {
     });
 
   } catch (error) {
-    if (error.response?.status === 401) {
-      dispatch({
-        type: LOGOUT_SUCCESS,
-      });
+    if (
+      error.response?.status === 401 ||
+      error.response?.status === 404
+    ) {
+      dispatch({ type: LOGOUT_SUCCESS });
     }
 
     dispatch({
       type: LOAD_USER_FAIL,
-      payload: error.response?.data?.message || "Unauthorized",
+      payload:
+        error.response?.data?.message ||
+        "Unable to verify session",
     });
   }
 };
 
 // ================= LOGOUT =================
 
-// Implement after creating /api/auth/logout
 export const logout = () => async (dispatch) => {
   try {
-    await axios.post("/api/auth/logout");
+    await api.post("/auth/logout");
 
-    dispatch({
-      type: LOGOUT_SUCCESS,
-    });
+    dispatch({ type: LOGOUT_SUCCESS });
+
     toast.success("Logged out successfully");
+
   } catch (error) {
-    console.log(error);
+    toast.error(
+      error.response?.data?.message || "Logout failed"
+    );
   }
 };
 
@@ -141,7 +155,7 @@ export const forgotPassword = (email) => async (dispatch) => {
   try {
     dispatch({ type: FORGOT_PASSWORD_REQUEST });
 
-    const { data } = await axios.post("/api/auth/forgot-password", {
+    const { data } = await api.post("/auth/forgot-password", {
       email,
     });
 
@@ -153,7 +167,9 @@ export const forgotPassword = (email) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: FORGOT_PASSWORD_FAIL,
-      payload: error.response?.data?.message || "Failed to send reset link",
+      payload:
+        error.response?.data?.message ||
+        "Failed to send reset link",
     });
   }
 };
@@ -161,7 +177,5 @@ export const forgotPassword = (email) => async (dispatch) => {
 // ================= CLEAR ERRORS =================
 
 export const clearErrors = () => (dispatch) => {
-  dispatch({
-    type: CLEAR_ERRORS,
-  });
+  dispatch({ type: CLEAR_ERRORS });
 };

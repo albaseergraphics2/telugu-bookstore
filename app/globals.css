@@ -1130,14 +1130,14 @@ nav {
 
 .back-home {
   display: inline-block;
-  margin-bottom: 30px;
+  margin-bottom: 2px;
   text-decoration: none;
   color: #092f55;
   font-weight: 600;
 }
 
 .back-home1 {
-  margin-bottom: 20px !important;
+  margin-bottom: 2px !important;
 }
 
 .back-home2 {
@@ -2201,11 +2201,25 @@ body:has(.admin-layout) .navbar2 {
   border: 1px solid #bbf7d0;
 }
 
+.boxes21 {
+  display: flex;
+  gap: 10px;
+}
+
+.boxes22,
+.boxes23 {
+  width: 100% !important;
+}
+
 @media (max-width: 768px) {
   .payment-received-row {
     grid-template-columns: 1fr 1.3fr 1fr !important;
     margin-bottom: 8px !important;
     gap: 8px;
+  }
+
+  .boxes21 {
+    display: block;
   }
 }
 
@@ -3367,8 +3381,6 @@ body:has(.admin-layout) .navbar2 {
   .admin-invoice-item-online {
     font-size: 13px;
   }
-
-  .admin-users-header {}
 
   .admin-invoice-items-header {
     grid-template-columns: 1fr 60px 50px 40px 70px;
@@ -6636,13 +6648,14 @@ body:has(.admin-layout) .navbar2 {
 
 /* checkout page */
 .checkout-page {
-  max-width: 700px;
+  max-width: 90%;
   margin: 20px auto;
-  padding: 20px;
+  padding: 4px 20px;
 }
 
 
 .checkout-title {
+  text-align: center;
   font-size: 26px;
   font-weight: 700;
   margin-bottom: 20px;
@@ -9320,14 +9333,14 @@ body:has(.admin-layout) .navbar2 {
   /* checkout page  */
 
   .checkout-page {
-    padding: 15px;
+    padding: 0px !important;
     margin: 20px auto;
     margin-bottom: 60px;
   }
 
   .checkout-title {
     font-size: 26px;
-    margin-top: 15px;
+    margin-top: 4px;
     margin-bottom: 15px;
   }
 

@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from 'next/link'
@@ -14,7 +13,6 @@ import translations from "../context/translations";
 export default function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
-
   const whatsappNumber = "919441055065";
   const message = "Hello, I want to enquire about books.";
   const whatsappURL = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
@@ -23,14 +21,11 @@ export default function Navbar() {
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [categories, setCategories] = useState([]);
-
-  const dispatch = useDispatch();
-
   const { user, isAuthenticated } = useSelector((state) => state.auth);
   const { cartItems } = useSelector((state) => state.cart);
-
   const { language, setLanguage } = useLanguage();
   const t = translations[language];
+  const dispatch = useDispatch();
 
   useEffect(() => {
     dispatch(loadUser());
@@ -51,27 +46,23 @@ export default function Navbar() {
                   const slug = book.category.toLowerCase().trim();
 
                   return [
-                    slug,
-                    {
+                    slug, {
                       name:
                         book.category.charAt(0).toUpperCase() +
                         book.category.slice(1),
-                      teluguName:
-                        book.teluguCategory || book.category,
+                      teluguName: book.teluguCategory || book.category,
                       slug,
                     },
                   ];
                 })
             ).values(),
           ];
-
           setCategories(formattedCategories);
         }
       } catch (err) {
         console.log(err);
       }
     };
-
     fetchCategories();
   }, []);
 
@@ -85,24 +76,16 @@ export default function Navbar() {
       <nav>
         <div className="navbar1">
           <Link href="/" className="logo">
-            <h2>
-              {language === "te" ? (
-                <>
-                  <span>తెలుగు </span>
-                  <span> బుక్‌స్టోర్</span>
-                </>
-              ) : (
-                <>
-                  <span>Telugu </span>
-                  <span> Bookstore</span>
-                </>
-              )}
+            <h2> {language === "te" ? (
+              <><span>తెలుగు </span><span> బుక్‌స్టోర్</span></>
+            ) : (
+              <><span>Telugu </span><span> Bookstore</span></>
+            )}
             </h2>
           </Link>
 
           <div className='nav-links-box'>
             <div className="nav-links">
-
               <a
                 href={whatsappURL}
                 target="_blank"
@@ -116,33 +99,21 @@ export default function Navbar() {
                 <div style={{ position: "relative" }}>
                   <FaShoppingCart />
                   {cartItems.length > 0 && (
-                    <span className="cart-badge">
-                      {cartItems.length}
-                    </span>
+                    <span className="cart-badge"> {cartItems.length}</span>
                   )}
                 </div>
               </Link>
 
               {isAuthenticated ? (
-
                 <div className="user-dropdown">
-
                   <span
                     className="user-name"
                     onClick={() => setShowUserMenu(!showUserMenu)}
-                  >
-                    {user.name || user.username}
-
-                    <span
-                      className={`arrow ${showUserMenu ? "open" : ""}`}
-                    >
-                      ▼
-                    </span>
+                  >{user.name || user.username}
+                    <span className={`arrow ${showUserMenu ? "open" : ""}`} > ▼</span>
                   </span>
-
                   {showUserMenu && (
                     <div className="user-menu">
-
                       {user?.role === "admin" && (
                         <button
                           onClick={() => router.push("/admin")}
@@ -151,7 +122,6 @@ export default function Navbar() {
                           Admin
                         </button>
                       )}
-
                       <button
                         onClick={() => router.push("/orders")}
                         className="admin-btn"
@@ -166,13 +136,9 @@ export default function Navbar() {
                         My Profile
                       </button>
 
-                      <button onClick={handleLogout}>
-                        Logout
-                      </button>
-
+                      <button onClick={handleLogout}>Logout</button>
                     </div>
                   )}
-
                 </div>
               ) : (
                 <button
@@ -208,23 +174,15 @@ export default function Navbar() {
 
         <div className="navbar2">
 
-          <Link
-            href="/"
-            className={pathname === "/" ? "active" : ""}
-          >
+          <Link href="/" className={pathname === "/" ? "active" : ""}>
             {t.home}
           </Link>
 
-          <Link
-            href="/books"
-            className={pathname === "/books" ? "active" : ""}
-          >
+          <Link href="/books" className={pathname === "/books" ? "active" : ""}>
             {t.books}
           </Link>
 
-          {/* CATEGORIES BOOTSTRAP DROPDOWN */}
           <div className="dropdown d-inline-block">
-
             <button
               type="button"
               className="btn dropdown-toggle"
@@ -236,7 +194,6 @@ export default function Navbar() {
             </button>
 
             <ul className="dropdown-menu">
-
               {categories.map((category) => (
                 <li key={category.slug}>
                   <Link
@@ -264,7 +221,6 @@ export default function Navbar() {
                     : "View All Categories"}
                 </Link>
               </li> */}
-
             </ul>
           </div>
 

@@ -307,257 +307,262 @@ export default function CheckoutPage() {
             </h1>
 
             {/* ORDER SUMMARY */}
-            <div className="checkout-card">
-                <h2>
-                    {isTelugu ? "ఆర్డర్ సారాంశం" : "Order Summary"}
-                </h2>
+            <div className="boxes21">
+                <div className="boxes22">
+                    <div className="checkout-card">
+                        <h2>
+                            {isTelugu ? "ఆర్డర్ సారాంశం" : "Order Summary"}
+                        </h2>
 
-                <hr />
+                        <hr />
 
-                <div className="summary-single-row">
-                    <span>
-                        <strong>{isTelugu ? "పుస్తకాలు" : "Books"}</strong> {totalBooks}
-                    </span>
-                    <span>₹{totalPrice}</span>
-                </div>
-
-                <div className="summary-single-row">
-                    <span className="shipping-label">
-                        <strong>{isTelugu ? "డెలివరీ" : "Shipping"}</strong>
-
-                        <button
-                            type="button"
-                            className="shipping-info-btn"
-                            onClick={() => setShowShippingInfo(!showShippingInfo)}
-                        >
-                            ?
-                        </button>
-
-                        {showShippingInfo && (
-                            <div className="shipping-tooltip">
-                                {isTelugu
-                                    ? `₹${freeShippingAmount} కంటే ఎక్కువ ఆర్డర్లకు ఉచిత డెలివరీ`
-                                    : `Free shipping on orders above ₹${freeShippingAmount}`}
-                            </div>
-                        )}
-                    </span>
-
-                    <span>
-                        {shippingCharge === 0
-                            ? isTelugu ? "ఉచితం" : "Free"
-                            : defaultShipping > 0
-                                ? `₹${defaultShipping}`
-                                : isTelugu ? "తర్వాత నిర్ధారించబడుతుంది" : "To Be Confirmed"}
-                    </span>
-                </div>
-
-                <hr />
-
-                <div className="summary-single-row">
-                    <span>
-                        <strong>{isTelugu ? "మొత్తం" : "Total"}</strong>
-                    </span>
-                    <span>
-                        <strong>₹{grandTotal}</strong>
-                    </span>
-                </div>
-            </div>
-
-            {/* DELIVERY ADDRESS */}
-            <div className="checkout-card">
-                <h2>
-                    {isTelugu ? "డెలివరీ చిరునామా" : "Delivery Address"}
-                </h2>
-
-                <input
-                    type="text"
-                    placeholder={isTelugu ? "పూర్తి పేరు" : "Full Name"}
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                />
-
-                <input
-                    type="tel"
-                    placeholder={isTelugu ? "ఫోన్ నంబర్" : "Phone Number"}
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                />
-
-                <textarea
-                    placeholder={isTelugu ? "పూర్తి చిరునామా" : "Full Address"}
-                    value={address}
-                    onChange={(e) => setAddress(e.target.value)}
-                />
-
-                <input
-                    type="text"
-                    placeholder={isTelugu ? "పిన్‌కోడ్" : "Pincode"}
-                    value={pincode}
-                    onChange={(e) => setPincode(e.target.value)}
-                />
-
-                {area && (
-                    <input
-                        type="text"
-                        value={area}
-                        readOnly
-                        placeholder={isTelugu ? "ప్రాంతం" : "Area"}
-                    />
-                )}
-
-                {district && (
-                    <input
-                        type="text"
-                        value={district}
-                        readOnly
-                        placeholder={isTelugu ? "జిల్లా" : "District"}
-                    />
-                )}
-
-                {stateName && (
-                    <input
-                        type="text"
-                        value={stateName}
-                        readOnly
-                        placeholder={isTelugu ? "రాష్ట్రం" : "State"}
-                    />
-                )}
-            </div>
-
-            {/* PAYMENT */}
-            <div className="checkout-card">
-                <h2>
-                    {isTelugu ? "చెల్లింపు" : "Payment"}
-                </h2>
-
-                <div className="payment-option">
-                    <label>
-                        <input
-                            type="radio"
-                            name="paymentMethod"
-                            value="online"
-                            checked={paymentMethod === "online"}
-                            onChange={(e) => setPaymentMethod(e.target.value)}
-                            disabled
-                        />
-                        {isTelugu ? "ఆన్‌లైన్ చెల్లింపు" : "Online Payment"}
-                    </label>
-
-                    <p className="payment-text">
-                        {isTelugu
-                            ? "UPI, క్రెడిట్/డెబిట్ కార్డ్ లేదా నెట్ బ్యాంకింగ్ ద్వారా సురక్షితంగా చెల్లించండి."
-                            : "Pay securely using UPI, Credit/Debit Card or Net Banking."}
-
-                        <br />
-
-                        <small>
-                            {isTelugu ? "(త్వరలో అందుబాటులోకి వస్తుంది)" : "(Coming Soon)"}
-                        </small>
-                    </p>
-                </div>
-
-                <div className="payment-option">
-                    <label>
-                        <input
-                            type="radio"
-                            name="paymentMethod"
-                            value="bank"
-                            checked={paymentMethod === "bank"}
-                            onChange={(e) => setPaymentMethod(e.target.value)}
-                        />
-                        {isTelugu ? "బ్యాంక్ డిపాజిట్ / బ్యాంక్ బదిలీ" : "Bank Deposit / Bank Transfer"}
-                    </label>
-
-                    <div className={`bank-dropdown ${paymentMethod === "bank" ? "active" : ""}`}>
-                        <div className="bank-left">
-
-                            <p>
-                                <strong>{isTelugu ? "బ్యాంక్:" : "Bank:"}</strong> {paymentSettings.bankName}
-                            </p>
-
-                            <p>
-                                <strong>{isTelugu ? "ఖాతాదారు పేరు:" : "A/C Name:"}</strong> {paymentSettings.accountHolder}
-                            </p>
-
-                            <p>
-                                <strong>{isTelugu ? "ఖాతా నంబర్:" : "A/C No:"}</strong> {paymentSettings.accountNumber}
-                            </p>
-
-                            <p>
-                                <strong>IFSC:</strong> {paymentSettings.ifscCode}
-                            </p>
-
-                            <p>
-                                <strong>{isTelugu ? "శాఖ:" : "Branch:"}</strong> {paymentSettings.branch}
-                            </p>
-
-                            {paymentSettings.upiAccounts?.length > 0 && (
-                                <>
-                                    <p>
-                                        <strong>UPI ID:</strong> {paymentSettings.upiAccounts[0].upiId}
-                                    </p>
-
-                                    <p>
-                                        <strong>{isTelugu ? "UPI నంబర్:" : "UPI Number:"}</strong> {paymentSettings.upiAccounts[0].mobile}
-                                    </p>
-                                </>
-                            )}
-
-                            <input
-                                type="text"
-                                className="utr-input"
-                                placeholder={
-                                    isTelugu
-                                        ? "UTR / లావాదేవీ ID నమోదు చేయండి"
-                                        : "Enter UTR / Transaction ID"
-                                }
-                                value={utrNumber}
-                                onChange={(e) => setUtrNumber(e.target.value)}
-                            />
+                        <div className="summary-single-row">
+                            <span>
+                                <strong>{isTelugu ? "పుస్తకాలు" : "Books"}</strong> {totalBooks}
+                            </span>
+                            <span>₹{totalPrice}</span>
                         </div>
 
-                        <div className="bank-right">
-                            <img
-                                src={
-                                    paymentSettings.qrCode ||
-                                    "/images/No_Image_Available.jpg"
-                                }
-                                alt="QR Code"
-                            />
+                        <div className="summary-single-row">
+                            <span className="shipping-label">
+                                <strong>{isTelugu ? "డెలివరీ" : "Shipping"}</strong>
+
+                                <button
+                                    type="button"
+                                    className="shipping-info-btn"
+                                    onClick={() => setShowShippingInfo(!showShippingInfo)}
+                                >
+                                    ?
+                                </button>
+
+                                {showShippingInfo && (
+                                    <div className="shipping-tooltip">
+                                        {isTelugu
+                                            ? `₹${freeShippingAmount} కంటే ఎక్కువ ఆర్డర్లకు ఉచిత డెలివరీ`
+                                            : `Free shipping on orders above ₹${freeShippingAmount}`}
+                                    </div>
+                                )}
+                            </span>
+
+                            <span>
+                                {shippingCharge === 0
+                                    ? isTelugu ? "ఉచితం" : "Free"
+                                    : defaultShipping > 0
+                                        ? `₹${defaultShipping}`
+                                        : isTelugu ? "తర్వాత నిర్ధారించబడుతుంది" : "To Be Confirmed"}
+                            </span>
+                        </div>
+
+                        <hr />
+
+                        <div className="summary-single-row">
+                            <span>
+                                <strong>{isTelugu ? "మొత్తం" : "Total"}</strong>
+                            </span>
+                            <span>
+                                <strong>₹{grandTotal}</strong>
+                            </span>
                         </div>
                     </div>
-                </div>
 
-                <div className="payment-option">
-                    <label>
+                    {/* DELIVERY ADDRESS */}
+                    <div className="checkout-card">
+                        <h2>
+                            {isTelugu ? "డెలివరీ చిరునామా" : "Delivery Address"}
+                        </h2>
+
                         <input
-                            type="radio"
-                            name="paymentMethod"
-                            value="cod"
-                            checked={paymentMethod === "cod"}
-                            onChange={(e) => setPaymentMethod(e.target.value)}
+                            type="text"
+                            placeholder={isTelugu ? "పూర్తి పేరు" : "Full Name"}
+                            value={name}
+                            onChange={(e) => setName(e.target.value)}
                         />
-                        {isTelugu ? "వస్తువు అందుకున్నప్పుడు నగదు చెల్లింపు" : "Cash on Delivery"}
-                    </label>
+
+                        <input
+                            type="tel"
+                            placeholder={isTelugu ? "ఫోన్ నంబర్" : "Phone Number"}
+                            value={phone}
+                            onChange={(e) => setPhone(e.target.value)}
+                        />
+
+                        <textarea
+                            placeholder={isTelugu ? "పూర్తి చిరునామా" : "Full Address"}
+                            value={address}
+                            onChange={(e) => setAddress(e.target.value)}
+                        />
+
+                        <input
+                            type="text"
+                            placeholder={isTelugu ? "పిన్‌కోడ్" : "Pincode"}
+                            value={pincode}
+                            onChange={(e) => setPincode(e.target.value)}
+                        />
+
+                        {area && (
+                            <input
+                                type="text"
+                                value={area}
+                                readOnly
+                                placeholder={isTelugu ? "ప్రాంతం" : "Area"}
+                            />
+                        )}
+
+                        {district && (
+                            <input
+                                type="text"
+                                value={district}
+                                readOnly
+                                placeholder={isTelugu ? "జిల్లా" : "District"}
+                            />
+                        )}
+
+                        {stateName && (
+                            <input
+                                type="text"
+                                value={stateName}
+                                readOnly
+                                placeholder={isTelugu ? "రాష్ట్రం" : "State"}
+                            />
+                        )}
+                    </div>
+
+                </div>
+                {/* PAYMENT */}
+                <div className="boxes23">
+                    <div className="checkout-card">
+                        <h2>
+                            {isTelugu ? "చెల్లింపు" : "Payment"}
+                        </h2>
+
+                        <div className="payment-option">
+                            <label>
+                                <input
+                                    type="radio"
+                                    name="paymentMethod"
+                                    value="online"
+                                    checked={paymentMethod === "online"}
+                                    onChange={(e) => setPaymentMethod(e.target.value)}
+                                    disabled
+                                />
+                                {isTelugu ? "ఆన్‌లైన్ చెల్లింపు" : "Online Payment"}
+                            </label>
+
+                            <p className="payment-text">
+                                {isTelugu
+                                    ? "UPI, క్రెడిట్/డెబిట్ కార్డ్ లేదా నెట్ బ్యాంకింగ్ ద్వారా సురక్షితంగా చెల్లించండి."
+                                    : "Pay securely using UPI, Credit/Debit Card or Net Banking."}
+
+                                <br />
+
+                                <small>
+                                    {isTelugu ? "(త్వరలో అందుబాటులోకి వస్తుంది)" : "(Coming Soon)"}
+                                </small>
+                            </p>
+                        </div>
+
+                        <div className="payment-option">
+                            <label>
+                                <input
+                                    type="radio"
+                                    name="paymentMethod"
+                                    value="bank"
+                                    checked={paymentMethod === "bank"}
+                                    onChange={(e) => setPaymentMethod(e.target.value)}
+                                />
+                                {isTelugu ? "బ్యాంక్ డిపాజిట్ / బ్యాంక్ బదిలీ" : "Bank Deposit / Bank Transfer"}
+                            </label>
+
+                            <div className={`bank-dropdown ${paymentMethod === "bank" ? "active" : ""}`}>
+                                <div className="bank-left">
+
+                                    <p>
+                                        <strong>{isTelugu ? "బ్యాంక్:" : "Bank:"}</strong> {paymentSettings.bankName}
+                                    </p>
+
+                                    <p>
+                                        <strong>{isTelugu ? "ఖాతాదారు పేరు:" : "A/C Name:"}</strong> {paymentSettings.accountHolder}
+                                    </p>
+
+                                    <p>
+                                        <strong>{isTelugu ? "ఖాతా నంబర్:" : "A/C No:"}</strong> {paymentSettings.accountNumber}
+                                    </p>
+
+                                    <p>
+                                        <strong>IFSC:</strong> {paymentSettings.ifscCode}
+                                    </p>
+
+                                    <p>
+                                        <strong>{isTelugu ? "శాఖ:" : "Branch:"}</strong> {paymentSettings.branch}
+                                    </p>
+
+                                    {paymentSettings.upiAccounts?.length > 0 && (
+                                        <>
+                                            <p>
+                                                <strong>UPI ID:</strong> {paymentSettings.upiAccounts[0].upiId}
+                                            </p>
+
+                                            <p>
+                                                <strong>{isTelugu ? "UPI నంబర్:" : "UPI Number:"}</strong> {paymentSettings.upiAccounts[0].mobile}
+                                            </p>
+                                        </>
+                                    )}
+
+                                    <input
+                                        type="text"
+                                        className="utr-input"
+                                        placeholder={
+                                            isTelugu
+                                                ? "UTR / లావాదేవీ ID నమోదు చేయండి"
+                                                : "Enter UTR / Transaction ID"
+                                        }
+                                        value={utrNumber}
+                                        onChange={(e) => setUtrNumber(e.target.value)}
+                                    />
+                                </div>
+
+                                <div className="bank-right">
+                                    <img
+                                        src={
+                                            paymentSettings.qrCode ||
+                                            "/images/No_Image_Available.jpg"
+                                        }
+                                        alt="QR Code"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="payment-option">
+                            <label>
+                                <input
+                                    type="radio"
+                                    name="paymentMethod"
+                                    value="cod"
+                                    checked={paymentMethod === "cod"}
+                                    onChange={(e) => setPaymentMethod(e.target.value)}
+                                />
+                                {isTelugu ? "వస్తువు అందుకున్నప్పుడు నగదు చెల్లింపు" : "Cash on Delivery"}
+                            </label>
+                        </div>
+                    </div>
+
+                    {/* CHECKOUT BUTTON */}
+                    <button
+                        className="checkout-btn"
+                        disabled={placingOrder}
+                        onClick={handleCheckout}
+                    >
+                        {placingOrder ? (
+                            <>
+                                <span className="btn-spinner"></span>
+                                {isTelugu ? "ప్రాసెస్ అవుతోంది..." : "Processing..."}
+                            </>
+                        ) : (
+                            buttonText
+                        )}
+                    </button>
                 </div>
             </div>
-
-            {/* CHECKOUT BUTTON */}
-            <button
-                className="checkout-btn"
-                disabled={placingOrder}
-                onClick={handleCheckout}
-            >
-                {placingOrder ? (
-                    <>
-                        <span className="btn-spinner"></span>
-                        {isTelugu ? "ప్రాసెస్ అవుతోంది..." : "Processing..."}
-                    </>
-                ) : (
-                    buttonText
-                )}
-            </button>
-
         </section>
     );
 }

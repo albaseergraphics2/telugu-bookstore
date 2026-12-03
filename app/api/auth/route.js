@@ -101,7 +101,7 @@ export async function POST(req) {
       const token = jwt.sign(
         { id: user._id, role: user.role },
         JWT_SECRET,
-        { expiresIn: "2h" }
+        { expiresIn: "7d" }
       );
 
       const res = NextResponse.json({
@@ -122,7 +122,7 @@ export async function POST(req) {
         secure: process.env.NODE_ENV === "production",
         sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
         path: "/",
-        maxAge: 60 * 60 * 2,
+        maxAge: 60 * 60 * 24 * 7,
       });
       return res;
     }
