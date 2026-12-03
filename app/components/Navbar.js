@@ -189,6 +189,7 @@ export default function Navbar() {
               data-bs-toggle="dropdown"
               data-bs-auto-close="true"
               aria-expanded="false"
+              style={{ fontSize: "14px" }}
             >
               {t.categories}
             </button>
