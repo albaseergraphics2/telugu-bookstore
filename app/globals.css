@@ -1108,7 +1108,7 @@ nav {
 
 .search-box input:focus {
   border-color: #092f55;
-  box-shadow: 0 0 0 2px rgba(76, 130, 185, 0.333) !important;
+  box-shadow: 0 0 0 2px rgba(76, 130, 185, 0.333);
 }
 
 .no-result {
@@ -1130,7 +1130,7 @@ nav {
 
 .back-home {
   display: inline-block;
-  margin-bottom: 2px;
+  margin-bottom: 20px;
   text-decoration: none;
   color: #092f55;
   font-weight: 600;
@@ -1397,8 +1397,8 @@ nav {
 }
 
 .login-form input:focus {
-  border-color: #0a5c36;
-  box-shadow: 0 0 0 2px rgba(10, 92, 54, 0.15);
+  border-color: #092f55;
+  box-shadow: 0 0 0 2px rgba(76, 130, 185, 0.333);
 }
 
 .login-form button {
@@ -6967,15 +6967,15 @@ body:has(.admin-layout) .navbar2 {
 }
 
 .bank-right {
-  width: 120px;
+  width: 140px;
   display: flex;
   justify-content: center;
   align-items: center;
 }
 
 .bank-right img {
-  width: 110px;
-  height: 110px;
+  width: 150px;
+  height: 150px;
   object-fit: contain;
   border: 1px solid #ddd;
   border-radius: 8px;
@@ -9391,7 +9391,7 @@ body:has(.admin-layout) .navbar2 {
   }
 
   .bank-dropdown.active {
-    max-height: 500px;
+    max-height: 550px;
   }
 
   .bank-left {

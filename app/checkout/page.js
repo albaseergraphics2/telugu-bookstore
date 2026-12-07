@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
@@ -9,6 +8,7 @@ import Link from "next/link";
 import toast from "react-hot-toast";
 import useRealtime from "../hooks/useRealtime";
 import { useLanguage } from "@/app/context/LanguageContext";
+import QRCode from "qrcode";
 
 export default function CheckoutPage() {
     const dispatch = useDispatch();
@@ -34,7 +34,8 @@ export default function CheckoutPage() {
     const [placingOrder, setPlacingOrder] = useState(false);
     const [defaultShipping, setDefaultShipping] = useState(0);
     const [freeShippingAmount, setFreeShippingAmount] = useState(1000);
-
+    const [upiQrCode, setUpiQrCode] = useState("");
+    const [upiPaymentLink, setUpiPaymentLink] = useState("");
     const [paymentSettings, setPaymentSettings] = useState({
         bankName: "",
         accountHolder: "",
@@ -49,7 +50,6 @@ export default function CheckoutPage() {
         const timer = setTimeout(() => {
             setLoading(false);
         }, 200);
-
         return () => clearTimeout(timer);
     }, []);
 
@@ -90,17 +90,60 @@ export default function CheckoutPage() {
 
     const grandTotal = totalPrice + shippingCharge;
 
+    const upiAccount =
+        paymentSettings?.upiAccounts?.find(
+            (account) => account?.upiId?.trim()
+        ) || {};
+
+    const upiId = upiAccount.upiId?.trim() || "";
+
+    useEffect(() => {
+        let cancelled = false;
+        const generateUPIQR = async () => {
+            if (!upiId) {
+                setUpiQrCode("");
+                setUpiPaymentLink("");
+                console.log("UPI ID is empty");
+                return;
+            }
+
+            try {
+                const link = `upi://pay?pa=${encodeURIComponent(upiId)}`;
+
+                const qr = await QRCode.toDataURL(link, {
+                    width: 220,
+                    margin: 2,
+                    errorCorrectionLevel: "M",
+                });
+
+                if (!cancelled) {
+                    setUpiPaymentLink(link);
+                    setUpiQrCode(qr);
+                    console.log("UPI QR generated successfully");
+                }
+            } catch (error) {
+                console.error("QR generation failed:", error);
+
+                if (!cancelled) {
+                    setUpiQrCode("");
+                    setUpiPaymentLink("");
+                }
+            }
+        };
+
+        generateUPIQR();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [upiId]);
+
     const getAddressFromPincode = async (pin) => {
         try {
-            const res = await fetch(
-                `https://api.postalpincode.in/pincode/${pin}`
-            );
-
+            const res = await fetch(`https://api.postalpincode.in/pincode/${pin}`);
             const data = await res.json();
-
             if (data[0].Status === "Success") {
                 const post = data[0].PostOffice[0];
-
                 setArea(post.Name);
                 setDistrict(post.District);
                 setStateName(post.State);
@@ -115,7 +158,6 @@ export default function CheckoutPage() {
             const timer = setTimeout(() => {
                 getAddressFromPincode(pincode);
             }, 500);
-
             return () => clearTimeout(timer);
         }
     }, [pincode]);
@@ -129,14 +171,8 @@ export default function CheckoutPage() {
             const data = await res.json();
 
             if (data.success) {
-                setDefaultShipping(
-                    Number(data.setting.defaultShipping || 0)
-                );
-
-                setFreeShippingAmount(
-                    Number(data.setting.freeShippingAmount || 0)
-                );
-
+                setDefaultShipping(Number(data.setting.defaultShipping || 0));
+                setFreeShippingAmount(Number(data.setting.freeShippingAmount || 0));
                 setPaymentSettings(data.setting);
             }
         } catch (error) {
@@ -144,12 +180,18 @@ export default function CheckoutPage() {
         }
     };
 
+    useEffect(() => {
+        fetchSettings();
+    }, []);
+
     useRealtime(fetchSettings);
 
     const placeOrder = async () => {
         if (!user) {
             toast.error(
-                isTelugu ? "దయచేసి ముందుగా లాగిన్ అవ్వండి" : "Please login first"
+                isTelugu
+                    ? "దయచేసి ముందుగా లాగిన్ అవ్వండి"
+                    : "Please login first"
             );
             return;
         }
@@ -165,7 +207,9 @@ export default function CheckoutPage() {
 
         if (cartItems.length === 0) {
             toast.error(
-                isTelugu ? "మీ కార్ట్ ఖాళీగా ఉంది" : "Your cart is empty"
+                isTelugu
+                    ? "మీ కార్ట్ ఖాళీగా ఉంది"
+                    : "Your cart is empty"
             );
             return;
         }
@@ -174,7 +218,6 @@ export default function CheckoutPage() {
             userId: user._id,
             name,
             phone,
-
             address: {
                 full: address,
                 pincode,
@@ -182,15 +225,12 @@ export default function CheckoutPage() {
                 district,
                 state: stateName,
             },
-
             paymentMethod,
             utrNumber: utrNumber || "",
-
             items: cartItems.map((item) => ({
                 bookId: item._id || item.slug,
                 qty: item.qty,
             })),
-
             totalAmount: Number(totalPrice),
             deliveryCharge: Number(shippingCharge),
         };
@@ -211,15 +251,12 @@ export default function CheckoutPage() {
                     ? "ఆర్డర్ విజయవంతంగా నమోదు చేయబడింది!"
                     : "Order placed successfully!"
             );
-
             dispatch(clearCart());
-
             setTimeout(() => {
                 router.push("/orders");
             }, 800);
         } else {
             console.log(data.message);
-
             toast.error(
                 data.message ||
                 (isTelugu ? "ఏదో తప్పు జరిగింది" : "Something went wrong")
@@ -256,7 +293,16 @@ export default function CheckoutPage() {
                 return;
             }
 
-            if (paymentMethod === "bank") {
+            if (paymentMethod === "upi") {
+                if (!upiId) {
+                    toast.error(
+                        isTelugu
+                            ? "UPI అందుబాటులో లేదు"
+                            : "UPI unavailable"
+                    );
+                    return;
+                }
+
                 if (!utrNumber.trim()) {
                     toast.error(
                         isTelugu
@@ -266,6 +312,11 @@ export default function CheckoutPage() {
                     return;
                 }
 
+                await placeOrder();
+                return;
+            }
+
+            if (paymentMethod === "bank") {
                 await placeOrder();
                 return;
             }
@@ -280,16 +331,24 @@ export default function CheckoutPage() {
 
     const buttonText = {
         online: isTelugu ? "చెల్లింపుకు వెళ్లండి" : "Proceed to Payment",
-        bank: isTelugu ? "చెల్లింపు వివరాలను సమర్పించండి" : "Submit Payment Details",
+        upi: isTelugu
+            ? "UPI చెల్లింపు వివరాలను సమర్పించండి"
+            : "Submit UPI Payment Details",
+        bank: isTelugu ? "ఆర్డర్ చేయండి" : "Place Order",
         cod: isTelugu ? "ఆర్డర్ చేయండి" : "Place Order",
-    }[paymentMethod] || (isTelugu ? "చెల్లింపు పద్ధతిని ఎంచుకోండి" : "Select Payment Method");
+    }[paymentMethod] ||
+        (isTelugu
+            ? "చెల్లింపు పద్ధతిని ఎంచుకోండి"
+            : "Select Payment Method");
 
     if (loading) {
         return (
             <div style={{ textAlign: "center", marginTop: "100px" }}>
                 <div className="loader"></div>
                 <p>
-                    {isTelugu ? "చెక్‌అవుట్ లోడ్ అవుతోంది..." : "Loading Checkout..."}
+                    {isTelugu
+                        ? "చెక్‌అవుట్ లోడ్ అవుతోంది..."
+                        : "Loading Checkout..."}
                 </p>
             </div>
         );
@@ -299,26 +358,23 @@ export default function CheckoutPage() {
         <section className="checkout-page">
 
             <Link href="/cart" className="back-home">
-                {isTelugu ? "← కార్ట్‌కు తిరిగి వెళ్ళండి" : "← Back to Cart"}
+                {isTelugu
+                    ? "← కార్ట్‌కు తిరిగి వెళ్ళండి"
+                    : "← Back to Cart"}
             </Link>
 
             <h1 className="checkout-title">
                 {isTelugu ? "చెక్‌అవుట్" : "Checkout"}
             </h1>
 
-            {/* ORDER SUMMARY */}
             <div className="boxes21">
                 <div className="boxes22">
                     <div className="checkout-card">
-                        <h2>
-                            {isTelugu ? "ఆర్డర్ సారాంశం" : "Order Summary"}
-                        </h2>
-
+                        <h2>{isTelugu ? "ఆర్డర్ సారాంశం" : "Order Summary"}</h2>
                         <hr />
-
                         <div className="summary-single-row">
-                            <span>
-                                <strong>{isTelugu ? "పుస్తకాలు" : "Books"}</strong> {totalBooks}
+                            <span><strong>{isTelugu ? "పుస్తకాలు" : "Books"}</strong>{" "}
+                                {totalBooks}
                             </span>
                             <span>₹{totalPrice}</span>
                         </div>
@@ -326,11 +382,12 @@ export default function CheckoutPage() {
                         <div className="summary-single-row">
                             <span className="shipping-label">
                                 <strong>{isTelugu ? "డెలివరీ" : "Shipping"}</strong>
-
                                 <button
                                     type="button"
                                     className="shipping-info-btn"
-                                    onClick={() => setShowShippingInfo(!showShippingInfo)}
+                                    onClick={() =>
+                                        setShowShippingInfo(!showShippingInfo)
+                                    }
                                 >
                                     ?
                                 </button>
@@ -349,27 +406,20 @@ export default function CheckoutPage() {
                                     ? isTelugu ? "ఉచితం" : "Free"
                                     : defaultShipping > 0
                                         ? `₹${defaultShipping}`
-                                        : isTelugu ? "తర్వాత నిర్ధారించబడుతుంది" : "To Be Confirmed"}
+                                        : isTelugu
+                                            ? "తర్వాత నిర్ధారించబడుతుంది"
+                                            : "To Be Confirmed"}
                             </span>
                         </div>
-
                         <hr />
-
                         <div className="summary-single-row">
-                            <span>
-                                <strong>{isTelugu ? "మొత్తం" : "Total"}</strong>
-                            </span>
-                            <span>
-                                <strong>₹{grandTotal}</strong>
-                            </span>
+                            <span><strong>{isTelugu ? "మొత్తం" : "Total"}</strong></span>
+                            <span><strong>₹{grandTotal}</strong></span>
                         </div>
                     </div>
 
-                    {/* DELIVERY ADDRESS */}
                     <div className="checkout-card">
-                        <h2>
-                            {isTelugu ? "డెలివరీ చిరునామా" : "Delivery Address"}
-                        </h2>
+                        <h2>{isTelugu ? "డెలివరీ చిరునామా" : "Delivery Address"}</h2>
 
                         <input
                             type="text"
@@ -425,15 +475,11 @@ export default function CheckoutPage() {
                             />
                         )}
                     </div>
-
                 </div>
-                {/* PAYMENT */}
+
                 <div className="boxes23">
                     <div className="checkout-card">
-                        <h2>
-                            {isTelugu ? "చెల్లింపు" : "Payment"}
-                        </h2>
-
+                        <h2>{isTelugu ? "చెల్లింపు" : "Payment"}</h2>
                         <div className="payment-option">
                             <label>
                                 <input
@@ -441,10 +487,15 @@ export default function CheckoutPage() {
                                     name="paymentMethod"
                                     value="online"
                                     checked={paymentMethod === "online"}
-                                    onChange={(e) => setPaymentMethod(e.target.value)}
+                                    onChange={(e) =>
+                                        setPaymentMethod(e.target.value)
+                                    }
                                     disabled
                                 />
-                                {isTelugu ? "ఆన్‌లైన్ చెల్లింపు" : "Online Payment"}
+
+                                {isTelugu
+                                    ? "ఆన్‌లైన్ చెల్లింపు"
+                                    : "Online Payment"}
                             </label>
 
                             <p className="payment-text">
@@ -455,7 +506,9 @@ export default function CheckoutPage() {
                                 <br />
 
                                 <small>
-                                    {isTelugu ? "(త్వరలో అందుబాటులోకి వస్తుంది)" : "(Coming Soon)"}
+                                    {isTelugu
+                                        ? "(త్వరలో అందుబాటులోకి వస్తుంది)"
+                                        : "(Coming Soon)"}
                                 </small>
                             </p>
                         </div>
@@ -465,71 +518,194 @@ export default function CheckoutPage() {
                                 <input
                                     type="radio"
                                     name="paymentMethod"
-                                    value="bank"
-                                    checked={paymentMethod === "bank"}
-                                    onChange={(e) => setPaymentMethod(e.target.value)}
+                                    value="upi"
+                                    checked={paymentMethod === "upi"}
+                                    onChange={() => {
+                                        setPaymentMethod("upi");
+                                        setUtrNumber("");
+                                    }}
                                 />
-                                {isTelugu ? "బ్యాంక్ డిపాజిట్ / బ్యాంక్ బదిలీ" : "Bank Deposit / Bank Transfer"}
+
+                                {isTelugu ? "UPI చెల్లింపు" : "UPI Payment"}
                             </label>
 
-                            <div className={`bank-dropdown ${paymentMethod === "bank" ? "active" : ""}`}>
-                                <div className="bank-left">
+                            {paymentMethod === "upi" && (
+                                <div className="bank-dropdown active">
+                                    <div className="bank-left">
+                                        {upiId ? (
+                                            <>
+                                                <p>
+                                                    <strong>UPI ID:</strong>{" "}
+                                                    {upiId}
+                                                </p>
 
-                                    <p>
-                                        <strong>{isTelugu ? "బ్యాంక్:" : "Bank:"}</strong> {paymentSettings.bankName}
-                                    </p>
+                                                {upiAccount.mobile && (
+                                                    <p>
+                                                        <strong>
+                                                            {isTelugu
+                                                                ? "UPI నంబర్:"
+                                                                : "UPI Number:"}
+                                                        </strong>{" "}
+                                                        {upiAccount.mobile}
+                                                    </p>
+                                                )}
 
-                                    <p>
-                                        <strong>{isTelugu ? "ఖాతాదారు పేరు:" : "A/C Name:"}</strong> {paymentSettings.accountHolder}
-                                    </p>
+                                                <p>
+                                                    <strong>
+                                                        {isTelugu
+                                                            ? "చెల్లించాల్సిన మొత్తం:"
+                                                            : "Amount to Pay:"}
+                                                    </strong>{" "}
+                                                    ₹{grandTotal.toFixed(2)}
+                                                </p>
 
-                                    <p>
-                                        <strong>{isTelugu ? "ఖాతా నంబర్:" : "A/C No:"}</strong> {paymentSettings.accountNumber}
-                                    </p>
+                                                {upiPaymentLink && (
+                                                    <a
+                                                        href={upiPaymentLink}
+                                                        className="checkout-btn"
+                                                        style={{
+                                                            display: "inline-block",
+                                                            textAlign: "center",
+                                                            textDecoration: "none",
+                                                            margin: "10px 0",
+                                                        }}
+                                                    >
+                                                        {isTelugu
+                                                            ? "UPI యాప్ ద్వారా చెల్లించండి"
+                                                            : "Pay Using UPI App"}
+                                                    </a>
+                                                )}
 
-                                    <p>
-                                        <strong>IFSC:</strong> {paymentSettings.ifscCode}
-                                    </p>
+                                                <input
+                                                    type="text"
+                                                    className="utr-input"
+                                                    placeholder={
+                                                        isTelugu
+                                                            ? "UTR / లావాదేవీ ID నమోదు చేయండి"
+                                                            : "Enter UTR / Transaction ID"
+                                                    }
+                                                    value={utrNumber}
+                                                    onChange={(e) =>
+                                                        setUtrNumber(e.target.value)
+                                                    }
+                                                />
 
-                                    <p>
-                                        <strong>{isTelugu ? "శాఖ:" : "Branch:"}</strong> {paymentSettings.branch}
-                                    </p>
+                                                <small>
+                                                    {isTelugu
+                                                        ? "చెల్లింపు చేసిన తర్వాత UTR నంబర్ నమోదు చేయండి."
+                                                        : "Enter UTR number after completing payment."}
+                                                </small>
 
-                                    {paymentSettings.upiAccounts?.length > 0 && (
-                                        <>
+                                            </>
+                                        ) : (
                                             <p>
-                                                <strong>UPI ID:</strong> {paymentSettings.upiAccounts[0].upiId}
+                                                {isTelugu
+                                                    ? "UPI అందుబాటులో లేదు."
+                                                    : "UPI unavailable."}
                                             </p>
+                                        )}
 
+                                    </div>
+
+                                    <div className="bank-right">
+                                        {upiQrCode ? (
+                                            <img
+                                                src={upiQrCode}
+                                                alt="UPI QR Code"
+                                            />
+                                        ) : (
+                                            <p>QR code unavailable</p>
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="payment-option">
+                            <label>
+                                <input
+                                    type="radio"
+                                    name="paymentMethod"
+                                    value="bank"
+                                    checked={paymentMethod === "bank"}
+                                    onChange={() => {
+                                        setPaymentMethod("bank");
+                                        setUtrNumber("");
+                                    }}
+                                />
+                                {isTelugu
+                                    ? "బ్యాంక్ డిపాజిట్ / బ్యాంక్ బదిలీ"
+                                    : "Bank Deposit / Bank Transfer"}
+                            </label>
+
+                            {paymentMethod === "bank" && (
+                                <div className="bank-dropdown active">
+                                    <div className="bank-left">
+                                        <p>
+                                            <strong>{isTelugu ? "బ్యాంక్:" : "Bank:"}</strong>{" "}
+                                            {paymentSettings.bankName}
+                                        </p>
+
+                                        <p>
+                                            <strong>
+                                                {isTelugu
+                                                    ? "ఖాతాదారు పేరు:"
+                                                    : "A/C Name:"}
+                                            </strong>{" "}
+                                            {paymentSettings.accountHolder}
+                                        </p>
+
+                                        <p>
+                                            <strong>
+                                                {isTelugu
+                                                    ? "ఖాతా నంబర్:"
+                                                    : "A/C No:"}
+                                            </strong>{" "}
+                                            {paymentSettings.accountNumber}
+                                        </p>
+
+                                        <p>
+                                            <strong>IFSC:</strong>{" "}
+                                            {paymentSettings.ifscCode}
+                                        </p>
+
+                                        <p>
+                                            <strong>
+                                                {isTelugu ? "శాఖ:" : "Branch:"}
+                                            </strong>{" "}
+                                            {paymentSettings.branch}
+                                        </p>
+                                        {paymentSettings.upiAccounts?.length > 0 && (
+                                            <>
+                                                <p>
+                                                    <strong>UPI ID:</strong> {paymentSettings.upiAccounts[0].upiId}
+                                                </p>
+
+                                                <p>
+                                                    <strong>{isTelugu ? "UPI నంబర్:" : "UPI Number:"}</strong> {paymentSettings.upiAccounts[0].mobile}
+                                                </p>
+                                            </>
+                                        )}
+
+                                    </div>
+                                    <div className="bank-right">
+                                        {upiQrCode ? (
+                                            <img
+                                                src={upiQrCode}
+                                                alt="UPI QR Code"
+                                                width="220"
+                                                height="220"
+                                            />
+                                        ) : (
                                             <p>
-                                                <strong>{isTelugu ? "UPI నంబర్:" : "UPI Number:"}</strong> {paymentSettings.upiAccounts[0].mobile}
+                                                {upiId
+                                                    ? "Generating QR code..."
+                                                    : "UPI ID unavailable."}
                                             </p>
-                                        </>
-                                    )}
-
-                                    <input
-                                        type="text"
-                                        className="utr-input"
-                                        placeholder={
-                                            isTelugu
-                                                ? "UTR / లావాదేవీ ID నమోదు చేయండి"
-                                                : "Enter UTR / Transaction ID"
-                                        }
-                                        value={utrNumber}
-                                        onChange={(e) => setUtrNumber(e.target.value)}
-                                    />
+                                        )}
+                                    </div>
                                 </div>
-
-                                <div className="bank-right">
-                                    <img
-                                        src={
-                                            paymentSettings.qrCode ||
-                                            "/images/No_Image_Available.jpg"
-                                        }
-                                        alt="QR Code"
-                                    />
-                                </div>
-                            </div>
+                            )}
                         </div>
 
                         <div className="payment-option">
@@ -539,14 +715,18 @@ export default function CheckoutPage() {
                                     name="paymentMethod"
                                     value="cod"
                                     checked={paymentMethod === "cod"}
-                                    onChange={(e) => setPaymentMethod(e.target.value)}
+                                    onChange={() => {
+                                        setPaymentMethod("cod");
+                                        setUtrNumber("");
+                                    }}
                                 />
-                                {isTelugu ? "వస్తువు అందుకున్నప్పుడు నగదు చెల్లింపు" : "Cash on Delivery"}
+                                {isTelugu
+                                    ? "వస్తువు అందుకున్నప్పుడు నగదు చెల్లింపు"
+                                    : "Cash on Delivery"}
                             </label>
                         </div>
                     </div>
 
-                    {/* CHECKOUT BUTTON */}
                     <button
                         className="checkout-btn"
                         disabled={placingOrder}
@@ -555,7 +735,9 @@ export default function CheckoutPage() {
                         {placingOrder ? (
                             <>
                                 <span className="btn-spinner"></span>
-                                {isTelugu ? "ప్రాసెస్ అవుతోంది..." : "Processing..."}
+                                {isTelugu
+                                    ? "ప్రాసెస్ అవుతోంది..."
+                                    : "Processing..."}
                             </>
                         ) : (
                             buttonText
