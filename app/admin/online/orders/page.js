@@ -352,12 +352,12 @@ export default function OfflineOrders() {
             return;
         }
 
-        if ((paymentMethod === "UPI" || paymentMethod === "Bank Transfer") &&
-            !String(referenceNumber || "").trim()
-        ) {
-            alert("Please enter reference number.");
-            return;
-        }
+        // if ((paymentMethod === "UPI" || paymentMethod === "Bank Transfer") &&
+        //     !String(referenceNumber || "").trim()
+        // ) {
+        //     alert("Please enter reference number.");
+        //     return;
+        // }
 
         try {
             const res = await fetch(`/api/admin/online/orders/${orderId}/payment`, {
