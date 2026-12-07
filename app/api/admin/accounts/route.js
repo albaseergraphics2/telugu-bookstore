@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { connectDB } from "../../../lib/mongodb";
 import Purchase from "../../../models/Purchase";
 import Payment from "../../../models/Payment";
-import Supplier from "../../../models/Supplier";
 import Order from "../../../models/Orders";
 import CustomerPayment from "../../../models/CustomerPayment";
 
@@ -20,9 +19,9 @@ export async function GET() {
         const paymentsByPurchase = {};
         payments.forEach((payment) => {
             const purchaseId = payment.purchase?.toString();
-            if (!purchaseId) {
-                return;
-            }
+
+            if (!purchaseId) return;
+
             if (!paymentsByPurchase[purchaseId]) {
                 paymentsByPurchase[purchaseId] = [];
             }
@@ -32,15 +31,17 @@ export async function GET() {
         const purchaseTransactions = purchases.map((purchase) => {
             const purchaseId = purchase._id.toString();
             const relatedPayments = paymentsByPurchase[purchaseId] || [];
-            const laterPaymentsTotal =
-                relatedPayments.reduce(
-                    (total, payment) =>
-                        total + (Number(payment.amount) || 0),
-                    0
-                );
+
+            const laterPaymentsTotal = relatedPayments.reduce(
+                (total, payment) =>
+                    total + (Number(payment.amount) || 0),
+                0
+            );
+
             const currentPaidAmount = Number(purchase.paidAmount) || 0;
             const originalPaidAmount = Math.max(
-                0, currentPaidAmount - laterPaymentsTotal
+                0,
+                currentPaidAmount - laterPaymentsTotal
             );
 
             return {
@@ -53,14 +54,14 @@ export async function GET() {
                     purchase.supplier?.companyName ||
                     "-",
                 partyType: "Supplier",
-                description:
-                    purchase.invoiceNumber
-                        ? `${purchase.books?.[0]?.bookName || "Book"} Book Purchase Invoice ${purchase.invoiceNumber}`
-                        : `${purchase.books?.[0]?.bookName || "Book"} Book Purchase`,
+                description: purchase.invoiceNumber
+                    ? `${purchase.books?.[0]?.bookName || "Book"} Book Purchase Invoice ${purchase.invoiceNumber}`
+                    : `${purchase.books?.[0]?.bookName || "Book"} Book Purchase`,
                 debit: originalPaidAmount,
                 credit: 0,
                 due: Math.max(
-                    0, (Number(purchase.totalAmount) || 0) - originalPaidAmount
+                    0,
+                    (Number(purchase.totalAmount) || 0) - originalPaidAmount
                 ),
                 paymentMethod: "",
                 referenceNumber: "",
@@ -70,19 +71,19 @@ export async function GET() {
         const paymentTransactions = payments.map((payment) => {
             const purchaseId = payment.purchase?.toString();
             const purchase = purchases.find(
-                (item) =>
-                    item._id.toString() === purchaseId
+                (item) => item._id.toString() === purchaseId
             );
 
             let remainingDue = 0;
 
             if (purchase) {
                 const relatedPayments = paymentsByPurchase[purchaseId] || [];
-                const totalPayments =
-                    relatedPayments.reduce(
-                        (total, item) =>
-                            total + (Number(item.amount) || 0), 0
-                    );
+
+                const totalPayments = relatedPayments.reduce(
+                    (total, item) =>
+                        total + (Number(item.amount) || 0),
+                    0
+                );
 
                 const currentPaidAmount = Number(purchase.paidAmount) || 0;
                 const originalPaidAmount = Math.max(
@@ -90,35 +91,34 @@ export async function GET() {
                 );
 
                 const paymentDate = new Date(
-                    payment.paymentDate ||
-                    payment.createdAt
+                    payment.paymentDate || payment.createdAt
                 ).getTime();
 
-                const paymentsUpToThisPayment =
-                    relatedPayments
-                        .filter((item) => {
-                            const itemDate =
-                                new Date(
-                                    item.paymentDate || item.createdAt
-                                ).getTime();
-                            return itemDate <= paymentDate;
-                        })
-                        .reduce(
-                            (total, item) =>
-                                total + (Number(item.amount) || 0), 0
-                        );
+                const paymentsUpToThisPayment = relatedPayments
+                    .filter((item) => {
+                        const itemDate = new Date(
+                            item.paymentDate || item.createdAt
+                        ).getTime();
+
+                        return itemDate <= paymentDate;
+                    })
+                    .reduce(
+                        (total, item) =>
+                            total + (Number(item.amount) || 0),
+                        0
+                    );
 
                 remainingDue = Math.max(
                     0,
                     (Number(purchase.totalAmount) || 0) -
-                    originalPaidAmount - paymentsUpToThisPayment
+                    originalPaidAmount -
+                    paymentsUpToThisPayment
                 );
             }
 
             return {
                 _id: `payment-${payment._id}`,
-                date:
-                    payment.paymentDate || payment.createdAt,
+                date: payment.paymentDate || payment.createdAt,
                 createdAt: payment.createdAt,
                 type: "Supplier Payment",
                 party:
@@ -126,10 +126,9 @@ export async function GET() {
                     payment.supplier?.companyName ||
                     "-",
                 partyType: "Supplier",
-                description:
-                    payment.referenceNumber
-                        ? `Supplier Payment - ${payment.referenceNumber}`
-                        : "Supplier Payment",
+                description: payment.referenceNumber
+                    ? `Supplier Payment - ${payment.referenceNumber}`
+                    : "Supplier Payment",
                 debit: Number(payment.amount) || 0,
                 credit: 0,
                 due: remainingDue,
@@ -138,119 +137,17 @@ export async function GET() {
             };
         });
 
-        const orderPaymentTransactions = customerPayments.map(
-            (payment) => {
-                const order = orders.find(
-                    (item) =>
-                        item._id.toString() === payment.order?.toString()
-                );
+        const orderPaymentTransactions = customerPayments.map((payment) => {
+            const order = orders.find(
+                (item) =>
+                    item._id.toString() === payment.order?.toString()
+            );
 
-                if (!order) {
-                    return null;
-                }
+            if (!order) return null;
 
-                const orderSource =
-                    String(
-                        order.orderSource || ""
-                    ).trim().toLowerCase();
-
-                const source = orderSource === "offline" ? "Offline" : "Online";
-
-                const orderLabel = order.invoiceId
-                    ? `${source} Order #${order.invoiceId}`
-                    : `${source} Order`;
-
-                const paymentDate = new Date(
-                    payment.paymentDate || payment.createdAt
-                ).getTime();
-
-                const orderPayments = customerPayments
-                    .filter(
-                        (item) =>
-                            item.order?.toString() === order._id.toString()
-                    )
-                    .sort(
-                        (a, b) =>
-                            new Date(
-                                a.paymentDate || a.createdAt
-                            ).getTime() -
-                            new Date(
-                                b.paymentDate || b.createdAt
-                            ).getTime()
-                    );
-
-                const paymentsUpToThisPayment =
-                    orderPayments
-                        .filter((item) => {
-                            const itemDate =
-                                new Date(
-                                    item.paymentDate || item.createdAt
-                                ).getTime();
-
-                            return (
-                                itemDate <= paymentDate
-                            );
-                        })
-                        .reduce(
-                            (total, item) =>
-                                total +
-                                (Number(item.amount) || 0), 0
-                        );
-
-                const totalAmount =
-                    Number(order.totalAmount || 0) +
-                    Number(order.deliveryCharge || 0);
-
-                const currentPaidAmount = Number(order.paidAmount || 0);
-
-                const originalPaidAmount = Math.max(
-                    0,
-                    currentPaidAmount -
-                    orderPayments.reduce(
-                        (total, item) =>
-                            total + (Number(item.amount) || 0), 0
-                    )
-                );
-
-                const remainingDue = Math.max(
-                    0,
-                    totalAmount -
-                    originalPaidAmount -
-                    paymentsUpToThisPayment
-                );
-
-                let displayPaymentMethod = "";
-
-                if (payment.paymentMethod === "Bank Transfer") {
-                    displayPaymentMethod = "Bank Transfer";
-                } else if (payment.paymentMethod === "UPI") {
-                    displayPaymentMethod = "UPI";
-                } else {
-                    displayPaymentMethod = payment.paymentMethod || "";
-                }
-
-                return {
-                    _id: `customer-payment-${payment._id}`,
-                    date: payment.paymentDate || payment.createdAt,
-                    createdAt: payment.createdAt || payment.paymentDate,
-                    type: "Sale",
-                    party: order.name || "-",
-                    partyType: "Customer",
-                    description: `Payment Received of ${orderLabel}`,
-                    debit: 0,
-                    credit: Number(payment.amount) || 0,
-                    due: remainingDue,
-                    paymentMethod: displayPaymentMethod,
-                    referenceNumber: payment.referenceNumber || "",
-                };
-            }
-        ).filter(Boolean);
-
-        const orderTransactions = orders.map((order) => {
-            const orderSource =
-                String(
-                    order.orderSource || ""
-                ).trim().toLowerCase();
+            const orderSource = String(
+                order.orderSource || ""
+            ).trim().toLowerCase();
 
             const source = orderSource === "offline" ? "Offline" : "Online";
 
@@ -258,22 +155,113 @@ export async function GET() {
                 ? `${source} Order #${order.invoiceId}`
                 : `${source} Order`;
 
-            const orderPayments =
-                customerPayments.filter(
-                    (payment) =>
-                        payment.order?.toString() === order._id.toString()
+            const paymentDate = new Date(
+                payment.paymentDate || payment.createdAt
+            ).getTime();
+
+            const orderPayments = customerPayments
+                .filter(
+                    (item) =>
+                        item.order?.toString() === order._id.toString()
+                )
+                .sort(
+                    (a, b) =>
+                        new Date(a.paymentDate || a.createdAt).getTime() -
+                        new Date(b.paymentDate || b.createdAt).getTime()
                 );
 
-            const laterPaymentsTotal =
-                orderPayments.reduce(
-                    (total, payment) =>
-                        total + (Number(payment.amount) || 0), 0
+            const paymentsUpToThisPayment = orderPayments
+                .filter((item) => {
+                    const itemDate = new Date(
+                        item.paymentDate || item.createdAt
+                    ).getTime();
+
+                    return itemDate <= paymentDate;
+                })
+                .reduce(
+                    (total, item) =>
+                        total + (Number(item.amount) || 0),
+                    0
                 );
+
+            const totalAmount =
+                Number(order.totalAmount || 0) +
+                (orderSource === "online"
+                    ? Number(order.deliveryCharge || 0)
+                    : 0);
+
+            const currentPaidAmount = Number(order.paidAmount || 0);
+
+            const originalPaidAmount = Math.max(
+                0,
+                currentPaidAmount -
+                orderPayments.reduce(
+                    (total, item) =>
+                        total + (Number(item.amount) || 0),
+                    0
+                )
+            );
+
+            const remainingDue = Math.max(
+                0,
+                totalAmount -
+                originalPaidAmount -
+                paymentsUpToThisPayment
+            );
+
+            let displayPaymentMethod = "";
+
+            if (payment.paymentMethod === "Bank Transfer") {
+                displayPaymentMethod = "Bank Transfer";
+            } else if (payment.paymentMethod === "UPI") {
+                displayPaymentMethod = "UPI";
+            } else {
+                displayPaymentMethod = payment.paymentMethod || "";
+            }
+
+            return {
+                _id: `customer-payment-${payment._id}`,
+                date: payment.paymentDate || payment.createdAt,
+                createdAt: payment.createdAt || payment.paymentDate,
+                type: "Sale",
+                party: order.name || "-",
+                partyType: "Customer",
+                description: `Payment Received of ${orderLabel}`,
+                debit: 0,
+                credit: Number(payment.amount) || 0,
+                due: remainingDue,
+                paymentMethod: displayPaymentMethod,
+                referenceNumber: payment.referenceNumber || "",
+            };
+        }).filter(Boolean);
+
+        const orderTransactions = orders.map((order) => {
+            const orderSource = String(
+                order.orderSource || ""
+            ).trim().toLowerCase();
+
+            const source = orderSource === "offline" ? "Offline" : "Online";
+
+            const orderLabel = order.invoiceId
+                ? `${source} Order #${order.invoiceId}`
+                : `${source} Order`;
+
+            const orderPayments = customerPayments.filter(
+                (payment) =>
+                    payment.order?.toString() === order._id.toString()
+            );
+
+            const laterPaymentsTotal = orderPayments.reduce(
+                (total, payment) =>
+                    total + (Number(payment.amount) || 0),
+                0
+            );
 
             const currentPaidAmount = Number(order.paidAmount) || 0;
 
             const originalPaidAmount = Math.max(
-                0, currentPaidAmount - laterPaymentsTotal
+                0,
+                currentPaidAmount - laterPaymentsTotal
             );
 
             let displayPaymentMethod = "";
@@ -288,7 +276,11 @@ export async function GET() {
                 displayPaymentMethod = order.paymentMethod || "";
             }
 
-            const totalAmount = Number(order.totalAmount || 0);
+            const totalAmount =
+                Number(order.totalAmount || 0) +
+                (orderSource === "online"
+                    ? Number(order.deliveryCharge || 0)
+                    : 0);
 
             return {
                 _id: `order-${order._id}`,
@@ -319,43 +311,37 @@ export async function GET() {
             if (timeA !== timeB) {
                 return timeA - timeB;
             }
-
-            return String(a._id).localeCompare(
-                String(b._id)
-            );
+            return String(a._id).localeCompare(String(b._id));
         });
 
         let balance = 0;
 
-        const transactionsWithBalance =
-            transactions.map((transaction) => {
-                const debit = Number(transaction.debit) || 0;
-                const credit = Number(transaction.credit) || 0;
-                balance = balance + credit - debit;
+        const transactionsWithBalance = transactions.map((transaction) => {
+            const debit = Number(transaction.debit) || 0;
+            const credit = Number(transaction.credit) || 0;
 
-                return {
-                    ...transaction,
-                    balance,
-                };
-            });
+            balance = balance + credit - debit;
 
-        const latestFirstTransactions =
-            [...transactionsWithBalance].reverse();
+            return {
+                ...transaction,
+                balance,
+            };
+        });
 
-        const totalDebit =
-            transactions.reduce(
-                (total, transaction) =>
-                    total + (Number(transaction.debit) || 0), 0
-            );
-
-        const totalCredit =
-            transactions.reduce(
-                (total, transaction) =>
-                    total + (Number(transaction.credit) || 0), 0
-            );
-
+        const latestFirstTransactions = [
+            ...transactionsWithBalance,
+        ].reverse();
+        const totalDebit = transactions.reduce(
+            (total, transaction) =>
+                total + (Number(transaction.debit) || 0),
+            0
+        );
+        const totalCredit = transactions.reduce(
+            (total, transaction) =>
+                total + (Number(transaction.credit) || 0),
+            0
+        );
         const finalBalance = totalCredit - totalDebit;
-
         return NextResponse.json({
             success: true,
             summary: {
@@ -366,11 +352,10 @@ export async function GET() {
             transactions: latestFirstTransactions,
         });
     } catch (error) {
-        console.error("GET ACCOUNTS ERROR:",error);
+        console.error("GET ACCOUNTS ERROR:", error);
         return NextResponse.json({
-                success: false,
-                message: "Failed to load accounts.",
-            },{ status: 500 }
-        );
+            success: false,
+            message: "Failed to load accounts.",
+        }, { status: 500 });
     }
 }

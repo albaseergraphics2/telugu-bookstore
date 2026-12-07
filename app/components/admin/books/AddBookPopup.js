@@ -79,6 +79,15 @@ export default function AddBookPopup({
           <input name="paper" placeholder="Paper" value={form.paper || ""} onChange={handleChange} />
           <input name="publisher" placeholder="Publisher" value={form.publisher || ""} onChange={handleChange} />
           <input name="weight" placeholder="Weight" value={form.weight || ""} onChange={handleChange} />
+          <input
+            type="number"
+            name="maxQuantity"
+            placeholder="Maximum Book Quantity"
+            min="1"
+            value={form.maxQuantity ?? 5}
+            onChange={handleChange}
+            required
+          />
           <input name="category" placeholder="Category" value={form.category || ""} onChange={handleChange} />
           <input
             name="teluguCategory"

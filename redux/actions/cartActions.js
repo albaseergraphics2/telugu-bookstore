@@ -4,8 +4,8 @@ import {
   CLEAR_CART,
   LOAD_CART,
 } from "../constants/cartConstants";
+import toast from "react-hot-toast";
 
-// Load Cart
 export const loadCart = () => (dispatch) => {
   const cart = JSON.parse(localStorage.getItem("cart")) || [];
 
@@ -16,11 +16,22 @@ export const loadCart = () => (dispatch) => {
 };
 
 // Add / Update Cart
+
 export const addToCart = (book, qty) => (dispatch, getState) => {
+  const maxQuantity = Number(book.maxQuantity) || 5;
+
+  if (qty > maxQuantity) {
+    toast.error(`Maximum ${maxQuantity} copies allowed for this book`);
+    return false;
+  }
+
+  if (qty < 1) return false;
+
   dispatch({
     type: ADD_TO_CART,
     payload: {
       ...book,
+      maxQuantity,
       qty,
     },
   });
@@ -29,7 +40,10 @@ export const addToCart = (book, qty) => (dispatch, getState) => {
     "cart",
     JSON.stringify(getState().cart.cartItems)
   );
+
+  return true;
 };
+
 
 // Remove Item
 export const removeFromCart = (slug) => (dispatch, getState) => {

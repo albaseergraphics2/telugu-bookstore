@@ -33,7 +33,7 @@ export default function Menu() {
 
       <div className="menu-list">
 
-        <Link href="/aboutus" className="menu-item">
+        <Link href="/printing-services" className="menu-item">
           <div>
             <h4>Printing</h4>
             <p>Book & bulk printing services</p>
@@ -41,7 +41,7 @@ export default function Menu() {
           <span>›</span>
         </Link>
 
-        <Link href="/aboutus" className="menu-item">
+        <Link href="/contactus" className="menu-item">
           <div>
             <h4>Contact Us</h4>
             <p>Call or WhatsApp support</p>

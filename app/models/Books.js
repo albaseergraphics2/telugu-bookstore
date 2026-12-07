@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+
 const BookSchema = new mongoose.Schema({
   slug: String,
   title: String,
@@ -20,6 +21,11 @@ const BookSchema = new mongoose.Schema({
   images: [String],
   desc: String,
   teluguDesc: String,
+  maxQuantity: {
+    type: Number,
+    default: 5,
+    min: 1
+  },
   isActive: {
     type: Boolean,
     default: true
