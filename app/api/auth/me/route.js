@@ -3,8 +3,8 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
 
-import { connectDB } from "@/app/lib/mongodb";
-import User from "@/app/models/User";
+import { connectDB } from "@/lib/mongodb";
+import User from "@/models/User";
 
 const JWT_SECRET = process.env.JWT_SECRET;
 

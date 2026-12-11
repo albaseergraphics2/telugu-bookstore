@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import useRealtime from "../../../hooks/useRealtime";
+import useRealtime from "../../../../hooks/useRealtime";
 
 export default function OfflineOrders() {
     const [orders, setOrders] = useState([]);

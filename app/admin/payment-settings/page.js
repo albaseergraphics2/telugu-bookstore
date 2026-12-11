@@ -1,8 +1,8 @@
 "use client";
 import { useState } from "react";
 import toast from "react-hot-toast";
-import { uploadToCloudinary } from "../../lib/cloudinary";
-import useRealtime from "../../hooks/useRealtime";
+import { uploadToCloudinary } from "../../../lib/cloudinary";
+import useRealtime from "../../../hooks/useRealtime";
 
 export default function PaymentSettingsPage() {
   const [defaultShipping, setDefaultShipping] = useState("");

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { connectDB } from "../../../lib/mongodb";
-import Setting from "../../../models/Setting";
-import { notifyClients } from "../../../lib/events";
+import { connectDB } from "../../../../lib/mongodb";
+import Setting from "../../../../models/Setting";
+import { notifyClients } from "../../../../lib/events";
 
 export async function GET() {
   try {

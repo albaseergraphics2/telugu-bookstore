@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import AccountsPrint from "./AccountsPrint";
-import useRealtime from "@/app/hooks/useRealtime";
+import useRealtime from "@/hooks/useRealtime";
 
 export default function Accounts() {
     const [transactions, setTransactions] = useState([]);

@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { connectDB } from "../../lib/mongodb";
-import { sendEmail } from "@/app/lib/sendEmail";
-import Order from "../../models/Orders";
-import Book from "../../models/Books"
+import { connectDB } from "../../../lib/mongodb";
+import { sendEmail } from "@/lib/sendEmail";
+import Order from "../../../models/Orders";
+import Book from "../../../models/Books"
 
 export async function POST(req) {
   try {

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import useRealtime from "../../../hooks/useRealtime";
+import useRealtime from "../../../../hooks/useRealtime";
 import { RiDeleteBin6Line } from "react-icons/ri";
 import { FaTrash } from "react-icons/fa";
 

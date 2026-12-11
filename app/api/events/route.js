@@ -1,4 +1,4 @@
-import { addClient, removeClient } from "@/app/lib/events";
+import { addClient, removeClient } from "@/lib/events";
 
 export async function GET() {
   let controllerRef;

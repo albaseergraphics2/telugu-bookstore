@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { connectDB } from "../../../../lib/mongodb";
-import Order from "../../../../models/Orders";
-import Book from "../../../../models/Books";
-import User from "../../../../models/User";
+import { connectDB } from "../../../../../lib/mongodb";
+import Order from "../../../../../models/Orders";
+import Book from "../../../../../models/Books";
+import User from "../../../../../models/User";
 
 export async function GET() {
     try {

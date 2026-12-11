@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { uploadToCloudinary } from "../../lib/cloudinary";
+import { uploadToCloudinary } from "../../../lib/cloudinary";
 
 export default function HeroCarouselAdmin() {
   const [images, setImages] = useState([]);

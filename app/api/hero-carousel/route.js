@@ -1,5 +1,5 @@
-import {connectDB} from "../../lib/mongodb";
-import HeroCarousel from "../../models/HeroCarousel";
+import {connectDB} from "../../../lib/mongodb";
+import HeroCarousel from "../../../models/HeroCarousel";
 
 export async function GET() {
   await connectDB();

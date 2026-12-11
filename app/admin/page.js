@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
-import { useLanguage } from "@/app/context/LanguageContext";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function AdminDashboard() {
   const { language } = useLanguage();
