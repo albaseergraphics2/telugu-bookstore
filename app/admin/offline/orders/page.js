@@ -820,7 +820,7 @@ export default function OfflineOrders() {
                                                 </button>
                                             </div>
                                             <div className="admin-invoice-btns">
-                                                <Link href={`/invoice-admin/${order._id}`}>
+                                                <Link href={`/admin/invoice-admin/${order._id}`}>
                                                     <button type="button">View Invoice</button>
                                                 </Link>
                                                 <button
@@ -1212,7 +1212,7 @@ export default function OfflineOrders() {
                                         </div>
                                     </div>
                                     <div className="admin-invoice-btns">
-                                        <Link href={`/invoice-admin/${order._id}`}>
+                                        <Link href={`/admin/invoice-admin/${order._id}`}>
                                             <button type="button">View Invoice</button>
                                         </Link>
 

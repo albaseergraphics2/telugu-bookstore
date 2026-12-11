@@ -1,11 +1,10 @@
-
 "use client";
 
 import { useState, useEffect, use } from "react";
 import Link from "next/link";
-import AddToCart from "../../../../components/common/AddToCart";
-import PopularBooks from "../../../components/PopularBooks";
-import { useLanguage } from "../../../../context/LanguageContext";
+import AddToCart from "@/components/common/AddToCart";
+import PopularBooks from "@/components/books/PopularBooks";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function BookDetails({ params }) {
   const { slug } = use(params);

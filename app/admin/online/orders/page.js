@@ -57,7 +57,7 @@ export default function OfflineOrders() {
                     id,
                     status,
                     deliveryType,
-                    deliveryCharge:Number(deliveryCharge) || 0,
+                    deliveryCharge: Number(deliveryCharge) || 0,
                 }),
             });
 
@@ -586,19 +586,19 @@ export default function OfflineOrders() {
                                                 <span>Price</span>
                                             </div>
                                             {order.items?.map((
-                                                    item,
-                                                    index
-                                                ) => (
-                                                    <div
-                                                        key={index}
-                                                        className="admin-invoice-item-online"
-                                                    >
-                                                        <span>{item.bookId?.title || "Book"}</span>
-                                                        <span>{item.qty || 0}</span>
-                                                        <span>₹{""}{Number(item.bookId?.price) || 0}
-                                                        </span>
-                                                    </div>
-                                                )
+                                                item,
+                                                index
+                                            ) => (
+                                                <div
+                                                    key={index}
+                                                    className="admin-invoice-item-online"
+                                                >
+                                                    <span>{item.bookId?.title || "Book"}</span>
+                                                    <span>{item.qty || 0}</span>
+                                                    <span>₹{""}{Number(item.bookId?.price) || 0}
+                                                    </span>
+                                                </div>
+                                            )
                                             )}
                                             <div className="admin-order-summary">
                                                 <div className="admin-invoice-item-total">
@@ -909,7 +909,7 @@ export default function OfflineOrders() {
                                                 </button>
                                             </div>
                                             <div className="admin-invoice-btns">
-                                                <Link href={`/invoice-admin/${order._id}`}>
+                                                <Link href={`/admin/invoice-admin/${order._id}`}>
                                                     <button type="button">View Invoice</button>
                                                 </Link>
                                                 <button
@@ -1382,7 +1382,7 @@ export default function OfflineOrders() {
                                         </div>
                                     </div>
                                     <div className="admin-invoice-btns">
-                                        <Link href={`/invoice-admin/${order._id}`}>
+                                        <Link href={`/admin/invoice-admin/${order._id}`}>
                                             <button type="button">View Invoice</button>
                                         </Link>
 
