@@ -5,7 +5,7 @@ import { Poppins } from "next/font/google";
 import BootstrapClient from "@/lib/bootstrap";
 import { Toaster } from "react-hot-toast";
 import { Analytics } from "@vercel/analytics/next";
-import Provider from "./provider";
+import Provider from "./providers";
 import LoadUser from "@/components/auth/LoadUser";
 import { LanguageProvider } from "@/context/LanguageContext";
 
